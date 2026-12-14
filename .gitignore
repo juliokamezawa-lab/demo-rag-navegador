@@ -1,0 +1,5 @@
+pdfs/
+livros.json
+__pycache__/
+*.pyc
+.vercel/

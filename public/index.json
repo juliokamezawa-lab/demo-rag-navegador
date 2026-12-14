@@ -1,0 +1,53 @@
+{
+ "docs": [
+  {
+   "id": "ex-0",
+   "book": "Meditações (Marco Aurélio)",
+   "page": 2,
+   "section": "Livro 2",
+   "text": "Diga a si mesmo logo ao amanhecer: hoje vou encontrar gente intrometida, ingrata, arrogante e invejosa. Nenhum deles pode me prejudicar, porque ninguém pode me arrastar para o que é vergonhoso. Também não posso ficar com raiva de quem é da minha família, porque nascemos para colaborar."
+  },
+  {
+   "id": "ex-1",
+   "book": "Meditações (Marco Aurélio)",
+   "page": 4,
+   "section": "Livro 4",
+   "text": "Tire a opinião e você tira a queixa de ter sido prejudicado. Tire a queixa e o dano desaparece. O que não torna o homem pior também não torna a sua vida pior, nem o prejudica por fora ou por dentro."
+  },
+  {
+   "id": "ex-2",
+   "book": "Meditações (Marco Aurélio)",
+   "page": 5,
+   "section": "Livro 5",
+   "text": "De manhã, quando custar a levantar, tenha este pensamento à mão: levanto para fazer o trabalho de um ser humano. Por que reclamar se vou fazer aquilo para o que nasci? Ou fui feito para ficar debaixo das cobertas, me aquecendo?"
+  },
+  {
+   "id": "ex-3",
+   "book": "Manual (Epicteto)",
+   "page": 1,
+   "section": "Capítulo 1",
+   "text": "Algumas coisas dependem de nós e outras não. Dependem de nós a opinião, o impulso, o desejo, a aversão: tudo o que é obra nossa. Não dependem de nós o corpo, os bens, a reputação, os cargos: tudo o que não é obra nossa."
+  },
+  {
+   "id": "ex-4",
+   "book": "Manual (Epicteto)",
+   "page": 5,
+   "section": "Capítulo 5",
+   "text": "O que perturba as pessoas não são as coisas, mas as opiniões sobre as coisas. A morte não é terrível; terrível é a opinião de que a morte é terrível. Quando estivermos perturbados ou tristes, culpemos a nós mesmos, isto é, às nossas opiniões."
+  },
+  {
+   "id": "ex-5",
+   "book": "Sobre a Ira (Sêneca)",
+   "page": 3,
+   "section": "Livro 3",
+   "text": "Todos os dias a alma deve ser chamada a prestar contas. Quando a luz se apaga, examino o meu dia inteiro e repasso o que fiz e disse. Não escondo nada de mim mesmo. Por que teria medo de algum erro, se posso dizer: desta vez eu te perdoo, mas não faça de novo?"
+  },
+  {
+   "id": "ex-6",
+   "book": "Cartas a Lucílio (Sêneca)",
+   "page": 13,
+   "section": "Carta 13",
+   "text": "Sofremos mais na imaginação do que na realidade. Muitas coisas que nos assustam nunca chegam a acontecer. Antes de se angustiar com o futuro, pergunte se há prova certa de que o mal virá."
+  }
+ ]
+}

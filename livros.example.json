@@ -1,0 +1,4 @@
+[
+  {"id": "livro1", "titulo": "Meu Primeiro PDF", "pdf": "pdfs/meu_primeiro.pdf"},
+  {"id": "livro2", "titulo": "Meu Segundo PDF", "pdf": "pdfs/meu_segundo.pdf"}
+]

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat com Documentos</title>
+<meta name="description" content="Demo de RAG: pergunte e receba a resposta com a fonte (e-book e página).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f3ef; --panel:#fbfaf7; --ink:#1f2421; --muted:#5f665f; --line:#dcd9d0;
+  --accent:#2f6b4f; --accent-soft:#e3ece6; --user:#24302a; --user-ink:#f4f3ef;
+  --shadow:0 18px 40px -22px rgba(40,48,40,.28);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#161a17; --panel:#1d221e; --ink:#e8e8e2; --muted:#a2a89f; --line:#30372f;
+    --accent:#7fb898; --accent-soft:#25332a; --user:#e3e5dc; --user-ink:#1a1f1b;
+    --shadow:0 18px 40px -22px rgba(0,0,0,.6);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#161a17; --panel:#1d221e; --ink:#e8e8e2; --muted:#a2a89f; --line:#30372f;
+  --accent:#7fb898; --accent-soft:#25332a; --user:#e3e5dc; --user-ink:#1a1f1b;
+  --shadow:0 18px 40px -22px rgba(0,0,0,.6);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;min-height:100dvh}
+.wrap{max-width:1240px;margin:0 auto;padding:40px 24px 56px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:start}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.eyebrow{font:500 12px/1 "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1{font-weight:600;font-size:clamp(28px,3.4vw,40px);line-height:1.08;letter-spacing:-.025em;margin:14px 0 14px}
+.lead{color:var(--muted);max-width:52ch;margin:0 0 22px}
+.notice{border-left:3px solid var(--accent);background:var(--accent-soft);padding:12px 14px;border-radius:0 10px 10px 0;font-size:14.5px;margin:0 0 30px}
+.notice b{font-weight:600}
+h2{font-size:15px;font-weight:600;margin:0 0 14px;letter-spacing:-.01em}
+.steps{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.steps li{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:13px 0;border-bottom:1px solid var(--line)}
+.steps .n{font:500 12px/1.9 "JetBrains Mono",monospace;color:var(--accent)}
+.steps strong{font-weight:600;display:block;font-size:15px}
+.steps span{color:var(--muted);font-size:14px}
+.meta{margin-top:22px;font-size:13px;color:var(--muted)}
+.meta .mono{color:var(--ink)}
+
+.chat{background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);display:flex;flex-direction:column;height:min(760px,calc(100dvh - 80px));min-height:520px;position:sticky;top:40px;overflow:hidden}
+.chat-head{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.mark{width:34px;height:34px;border-radius:10px;background:var(--accent);display:grid;place-items:center;flex:none}
+.mark svg{width:18px;height:18px;stroke:var(--panel);fill:none;stroke-width:1.8}
+.chat-head .t{font-weight:600;font-size:15px;line-height:1.2}
+.chat-head .s{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:breathe 2.4s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.35}}
+.log{flex:1;overflow-y:auto;padding:22px 20px;display:flex;flex-direction:column;gap:16px;scroll-behavior:smooth}
+.msg{max-width:88%;animation:rise .45s cubic-bezier(.16,1,.3,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.msg.user{align-self:flex-end;background:var(--user);color:var(--user-ink);padding:10px 15px;border-radius:16px 16px 4px 16px}
+.msg.bot{align-self:flex-start}
+.msg.bot .body{padding:2px 0}
+.msg.bot p{margin:0 0 10px}
+.cite{font:500 11.5px/1 "JetBrains Mono",monospace;color:var(--accent);background:var(--accent-soft);border:0;border-radius:6px;padding:3px 6px;margin:0 1px;cursor:pointer;vertical-align:1px}
+.cite:hover{filter:brightness(.96)}
+.cite:active{transform:translateY(1px)}
+.sources{margin-top:6px;border-top:1px solid var(--line)}
+.src{border-bottom:1px solid var(--line)}
+.src button{all:unset;cursor:pointer;display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;width:100%;padding:10px 0;font-size:14px}
+.src button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.src .k{font:500 12px "JetBrains Mono",monospace;color:var(--accent)}
+.src .pg{font:400 12px "JetBrains Mono",monospace;color:var(--muted)}
+.src .chev{transition:transform .3s cubic-bezier(.16,1,.3,1);display:inline-block;margin-left:8px}
+.src.open .chev{transform:rotate(90deg)}
+.src .ex{display:none;margin:0 0 12px 36px;padding:10px 12px;border-radius:10px;background:var(--bg);font-size:14px;color:var(--ink)}
+.src.open .ex{display:block;animation:rise .35s cubic-bezier(.16,1,.3,1)}
+.src .ex mark{background:var(--accent-soft);color:inherit;border-radius:3px;padding:0 2px}
+.src .score{font-size:11.5px;color:var(--muted);margin-top:6px}
+.empty{color:var(--muted);font-size:14.5px}
+.examples{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.examples button{all:unset;cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.35;transition:border-color .25s,transform .25s}
+.examples button:hover{border-color:var(--accent)}
+.examples button:active{transform:scale(.98)}
+.examples button:focus-visible{outline:2px solid var(--accent)}
+.skel{display:flex;flex-direction:column;gap:8px;width:260px}
+.skel i{display:block;height:11px;border-radius:6px;background:linear-gradient(90deg,var(--line) 0%,var(--accent-soft) 50%,var(--line) 100%);background-size:200% 100%;animation:shimmer 1.1s linear infinite}
+.skel i:nth-child(2){width:85%}.skel i:nth-child(3){width:60%}
+@keyframes shimmer{to{background-position:-200% 0}}
+form{display:grid;grid-template-columns:1fr auto;gap:8px;padding:14px;border-top:1px solid var(--line)}
+label.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+input:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.send{font:500 15px Outfit,sans-serif;background:var(--accent);color:var(--panel);border:0;border-radius:12px;padding:0 18px;cursor:pointer}
+.send:active{transform:translateY(1px)}
+.send:disabled{opacity:.5;cursor:default}
+.err{color:#a4453a;font-size:14px}
+.foot{grid-column:1/-1;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+
+@media (max-width:860px){
+  .wrap{grid-template-columns:1fr;gap:28px;padding:24px 16px 40px}
+  .chat{position:relative;top:0;height:78dvh;min-height:480px;order:-1}
+  .intro{order:0}
+  .examples{grid-template-columns:1fr}
+  .msg{max-width:96%}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="intro">
+    <div class="eyebrow">Demo · chatbot com base em documentos</div>
+    <h1>Pergunte aos e-books. A resposta vem com página.</h1>
+    <p class="lead">A base são três e-books de filosofia estoica (O Treino Estoico, Levante-se e Diário Estoico). Cada resposta é montada só com trechos desses arquivos e mostra de onde saiu cada frase. Clique na citação para abrir o trecho.</p>
+    <p class="notice"><b>Demo de RAG:</b> num sistema completo, um LLM escreveria a resposta a partir destes mesmos trechos recuperados. Aqui ela é extrativa e roda 100% no navegador, sem chave de API.</p>
+
+    <h2>Como funciona</h2>
+    <ol class="steps">
+      <li><span class="n">01</span><div><strong>Ingestão</strong><span>Script Python lê os PDFs página por página (pypdf) e limpa cabeçalhos, hifenização e lixo de layout.</span></div></li>
+      <li><span class="n">02</span><div><strong>Chunking</strong><span>Texto dividido em trechos de ~650 caracteres com 120 de sobreposição. Cada trecho guarda e-book, página e título da seção.</span></div></li>
+      <li><span class="n">03</span><div><strong>Índice</strong><span>Os trechos viram um JSON indexado com BM25 (MiniSearch), sem acento, sem stopwords, com sinônimos e busca aproximada.</span></div></li>
+      <li><span class="n">04</span><div><strong>Recuperação</strong><span>A pergunta busca os trechos mais relevantes. Se nenhum passa do limite de relevância, o bot diz que não encontrou.</span></div></li>
+      <li><span class="n">05</span><div><strong>Resposta com fonte</strong><span>A resposta usa os 2–3 melhores trechos e cita e-book e página. Com um LLM, ele escreveria a resposta a partir deles.</span></div></li>
+    </ol>
+    <p class="meta">Índice público: <span class="mono" id="stat">carregando…</span>. Os e-books são produtos pagos, então a demo guarda só trechos curtos (no máximo 30% do texto de cada um).</p>
+  </section>
+
+  <section class="chat" aria-label="Chat">
+    <header class="chat-head">
+      <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h9a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"/><path d="M9 9h5M9 13h5"/></svg></div>
+      <div><div class="t">Assistente dos e-books</div><div class="s"><span class="dot"></span>responde só com o que está nos documentos</div></div>
+    </header>
+    <div class="log" id="log" aria-live="polite">
+      <div class="msg bot"><div class="body">
+        <p>Oi. Pergunte qualquer coisa sobre os três e-books. Alguns exemplos:</p>
+        <div class="examples" id="examples">
+          <button type="button">Como lidar com ansiedade sobre o futuro?</button>
+          <button type="button">O que fazer logo ao acordar?</button>
+          <button type="button">O que Epiteto diz sobre o que depende de nós?</button>
+          <button type="button">Como fazer o exame da noite de Sêneca?</button>
+        </div>
+      </div></div>
+    </div>
+    <form id="form" autocomplete="off">
+      <label class="sr" for="q">Sua pergunta</label>
+      <input id="q" name="q" placeholder="Escreva sua pergunta…" maxlength="200" required>
+      <button class="send" id="send" type="submit" disabled>Enviar</button>
+    </form>
+  </section>
+
+  <p class="foot">Stack desta demo: Python (pypdf) na ingestão, JSON estático, MiniSearch 7.1.0 no navegador, HTML/CSS/JS sem framework, hospedagem na Vercel. Próximos passos possíveis (não implementados aqui): embeddings + pgvector para busca híbrida e um LLM gerando a resposta a partir dos trechos.</p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/minisearch@7.1.0/dist/umd/index.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
